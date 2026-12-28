@@ -12,11 +12,11 @@ This uses the power of AWS Cloud Development Kit (CDK) to create the following i
 2. AWS Lambda Function - https://github.com/ahsanjkhan/MathPracsSessionRemindersLambda
 3. AWS DynamoDB Table
 4. AWS EventBridge Scheduler
-5. Cross-stack imports from MathPracsPaymentRemindersCDK (Twilio API Secrets) and MathPracs-TutoringManagement-CDK (DynamoDB Tables, Discord Secrets)
+5. Cross-stack imports from MathPracsPaymentRemindersCDK (Twilio API Secrets) and MathPracs-TutoringManagement-CDK (DynamoDB Tables, Discord Secrets, the default student phone numbers SSM Parameter)
 
 ### What Are The Components
 
-AWS CodePipeline, AWS Lambda, AWS DynamoDB, AWS EventBridge Scheduler, AWS SecretsManager, Twilio API, Discord API.
+AWS CodePipeline, AWS Lambda, AWS DynamoDB, AWS EventBridge Scheduler, AWS SecretsManager, AWS SSM Parameter Store, Twilio API, Discord API.
 
 ### Multi-Account Pipeline
 
@@ -58,14 +58,14 @@ After this, all future changes are deployed automatically via the pipeline.
 
 This stack imports shared resources from other stacks. **Deploy in this order:**
 
-1. **[MathPracs-TutoringManagement-CDK](https://github.com/ahsanjkhan/MathPracs-TutoringManagement-CDK)** — Sessions, StudentsV2, StudentsMetadataV2, TutorsV2, TutorsMetadataV2 DynamoDB Tables, Discord Secrets
+1. **[MathPracs-TutoringManagement-CDK](https://github.com/ahsanjkhan/MathPracs-TutoringManagement-CDK)** — Sessions, StudentsV2, StudentsMetadataV2, TutorsV2, TutorsMetadataV2 DynamoDB Tables, Discord Secrets, the default student phone numbers SSM Parameter
 2. **[MathPracsPaymentRemindersCDK](https://github.com/ahsanjkhan/MathPracsPaymentRemindersCDK)** — Twilio API Secrets (`MathPracs-ApiSecrets-Arn`)
 
 Both must be deployed in the target account before this stack.
 
 #### Post-Deploy: No Additional Secrets Needed
 
-This stack uses secrets created by the upstream stacks (Twilio from PaymentReminders, Discord from TutoringManagement). No additional secret population is required.
+This stack uses secrets and an SSM parameter created by the upstream stacks (Twilio from PaymentReminders, Discord and the default student phone numbers from TutoringManagement). Nothing else needs to be filled in.
 
 #### Manual Deployments (Avoid if possible)
 1. Make changes on feature branch.
