@@ -37,6 +37,7 @@ import {
   SESSION_REMINDERS_LAMBDA_ENV_VAR_KEY_TUTORS_TABLE_NAME,
   SESSION_REMINDERS_LAMBDA_ENV_VAR_KEY_TUTORS_METADATA_TABLE_NAME,
   SESSION_REMINDERS_LAMBDA_ENV_VAR_KEY_DISCORD_SECRETS_ARN,
+  SESSION_REMINDERS_LAMBDA_ENV_VAR_KEY_DEFAULT_STUDENT_PHONE_NUMBERS_SSM_NAME,
   ALARM_NOTIFIER_LAMBDA_NAME,
   ALARM_NOTIFIER_LAMBDA_ID,
   ALARM_NOTIFIER_LAMBDA_RUNTIME,
@@ -71,6 +72,7 @@ export class MathPracsSessionRemindersStack extends cdk.Stack {
     const importedTutorsMetadataV2TableArn = cdk.Fn.importValue('MathPracs-TutorsMetadataV2Table-Arn');
     const importedDiscordApiSecretsArn = cdk.Fn.importValue('MathPracs-DiscordCredentials-Arn');
     const apiSecretsArn = cdk.Fn.importValue('MathPracs-ApiSecrets-Arn');
+    const importedDefaultStudentPhoneNumbersSsmName = cdk.Fn.importValue('MathPracs-DefaultStudentPhoneNumbers-Name');
 
     // Lookup tables and extract their names
     const importedSessionsTableName = dynamodb.Table.fromTableArn(this, 'SessionsTableName', sessionsTableArn).tableName;
@@ -98,6 +100,7 @@ export class MathPracsSessionRemindersStack extends cdk.Stack {
     sessionRemindersLambda.addEnvironment(SESSION_REMINDERS_LAMBDA_ENV_VAR_KEY_TUTORS_METADATA_TABLE_NAME, importedTutorsMetadataV2TableName);
     sessionRemindersLambda.addEnvironment(SESSION_REMINDERS_LAMBDA_ENV_VAR_KEY_DISCORD_SECRETS_ARN, importedDiscordApiSecretsArn)
     sessionRemindersLambda.addEnvironment(SESSION_REMINDERS_LAMBDA_ENV_VAR_KEY_API_SECRETS_ARN, apiSecretsArn);
+    sessionRemindersLambda.addEnvironment(SESSION_REMINDERS_LAMBDA_ENV_VAR_KEY_DEFAULT_STUDENT_PHONE_NUMBERS_SSM_NAME, importedDefaultStudentPhoneNumbersSsmName);
 
     // Grant Lambda permissions
     sessionRemindersTable.grantReadWriteData(sessionRemindersLambda);
@@ -121,6 +124,11 @@ export class MathPracsSessionRemindersStack extends cdk.Stack {
           importedDiscordApiSecretsArn,
           apiSecretsArn
       ]
+    }));
+
+    sessionRemindersLambda.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['ssm:GetParameter'],
+      resources: [`arn:aws:ssm:${this.region}:${this.account}:parameter${importedDefaultStudentPhoneNumbersSsmName}`]
     }));
 
     // EventBridge Rule - every 3 minutes
