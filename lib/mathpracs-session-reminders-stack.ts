@@ -50,6 +50,9 @@ import {
   ALARM_SNS_TOPIC_NAME,
   ALARM_SNS_TOPIC_ID,
   METRICS_NAMESPACE,
+  METRIC_FAILURES,
+  ALARM_FAILURES_ID,
+  ALARM_FAILURES_DESCRIPTION,
 } from "../config/constants";
 
 export class MathPracsSessionRemindersStack extends cdk.Stack {
@@ -181,34 +184,22 @@ export class MathPracsSessionRemindersStack extends cdk.Stack {
       deadLetterQueue: alarmNotifierDlq,
     }));
 
-    // CloudWatch Alarms — per-dimension alarms (with SNS action)
-    const alarmConfig: { metricName: string; reasons: string[]; namePrefix: string }[] = [
-      { metricName: 'StudentInfoDDB', reasons: ['StudentNotFound', 'MetadataNotFound', 'FetchException', 'UnknownTimezone', 'NoPhoneNumbers'], namePrefix: 'student-info-ddb' },
-      { metricName: 'TutorInfoDDB', reasons: ['TutorNotFound', 'MetadataNotFound', 'FetchException', 'UnknownTutorName', 'UnknownTimezone', 'NoDiscordChannel'], namePrefix: 'tutor-info-ddb' },
-      { metricName: 'APIFailure', reasons: ['TwilioPermanent', 'TwilioTransient', 'TwilioGeneric', 'DiscordSendFailed'], namePrefix: 'api-failure' },
-      { metricName: 'UnknownFailures', reasons: ['UnhandledException'], namePrefix: 'unknown-failures' },
-    ];
-
-    for (const config of alarmConfig) {
-      for (const reason of config.reasons) {
-        const alarm = new cloudwatch.Alarm(this, `${config.metricName}-${reason}-Alarm`, {
-          alarmName: `mathpracs-session-reminders-${config.namePrefix}-${reason}`,
-          alarmDescription: `Session Reminders: ${config.metricName} - ${reason}`,
-          metric: new cloudwatch.Metric({
-            namespace: METRICS_NAMESPACE,
-            metricName: config.metricName,
-            dimensionsMap: { Reason: reason },
-            statistic: 'Sum',
-            period: cdk.Duration.minutes(1),
-          }),
-          threshold: 1,
-          evaluationPeriods: 1,
-          comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
-          treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
-        });
-        alarm.addAlarmAction(new cloudwatch_actions.SnsAction(alarmTopic));
-      }
-    }
+    const failuresAlarm = new cloudwatch.Alarm(this, ALARM_FAILURES_ID, {
+      alarmName: SESSION_REMINDERS_LAMBDA_NAME,
+      alarmDescription: ALARM_FAILURES_DESCRIPTION,
+      metric: new cloudwatch.Metric({
+        namespace: METRICS_NAMESPACE,
+        metricName: METRIC_FAILURES,
+        dimensionsMap: { FunctionName: SESSION_REMINDERS_LAMBDA_NAME },
+        statistic: 'Sum',
+        period: cdk.Duration.minutes(1),
+      }),
+      threshold: 1,
+      evaluationPeriods: 1,
+      comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+      treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+    });
+    failuresAlarm.addAlarmAction(new cloudwatch_actions.SnsAction(alarmTopic));
 
     // Outputs
     new cdk.CfnOutput(this, CFN_OUTPUT_SESSION_REMINDERS_TABLE_ID, {
