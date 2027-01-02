@@ -50,3 +50,6 @@ export const ALARM_SNS_TOPIC_ID = 'SessionRemindersAlarmTopic';
 
 // CloudWatch Alarms
 export const METRICS_NAMESPACE = 'MathPracs/SessionReminders';
+export const METRIC_FAILURES = 'Failures';
+export const ALARM_FAILURES_ID = 'FailuresAlarm';
+export const ALARM_FAILURES_DESCRIPTION = 'The session reminders Lambda reported a failure, see its logs';

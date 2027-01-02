@@ -23,3 +23,15 @@ test('lets the session reminders Lambda read only the default student phone numb
     },
   });
 });
+
+test('has one alarm, for any failure the session reminders Lambda reports', () => {
+  template.resourceCountIs('AWS::CloudWatch::Alarm', 1);
+  template.hasResourceProperties('AWS::CloudWatch::Alarm', {
+    AlarmName: 'mathpracs-session-reminder',
+    Namespace: 'MathPracs/SessionReminders',
+    MetricName: 'Failures',
+    Dimensions: [{ Name: 'FunctionName', Value: 'mathpracs-session-reminder' }],
+    Threshold: 1,
+    AlarmActions: [{ Ref: Match.stringLikeRegexp('^SessionRemindersAlarmTopic') }],
+  });
+});

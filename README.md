@@ -12,11 +12,12 @@ This uses the power of AWS Cloud Development Kit (CDK) to create the following i
 2. AWS Lambda Function - https://github.com/ahsanjkhan/MathPracsSessionRemindersLambda
 3. AWS DynamoDB Table
 4. AWS EventBridge Scheduler
-5. Cross-stack imports from MathPracsPaymentRemindersCDK (Twilio API Secrets) and MathPracs-TutoringManagement-CDK (DynamoDB Tables, Discord Secrets, the default student phone numbers SSM Parameter)
+5. AWS CloudWatch Alarm, named after the session reminders Lambda, that goes off when that Lambda reports any failure. It notifies an AWS SNS Topic, whose alarm notifier Lambda posts to Discord with a link to the Lambda's logs. There is one alarm per Lambda, not one per failure reason, because AWS charges for every alarm; a new kind of failure needs no new alarm
+6. Cross-stack imports from MathPracsPaymentRemindersCDK (Twilio API Secrets) and MathPracs-TutoringManagement-CDK (DynamoDB Tables, Discord Secrets, the default student phone numbers SSM Parameter)
 
 ### What Are The Components
 
-AWS CodePipeline, AWS Lambda, AWS DynamoDB, AWS EventBridge Scheduler, AWS SecretsManager, AWS SSM Parameter Store, Twilio API, Discord API.
+AWS CodePipeline, AWS Lambda, AWS DynamoDB, AWS EventBridge Scheduler, AWS SecretsManager, AWS SSM Parameter Store, AWS CloudWatch, AWS SNS, AWS SQS, Twilio API, Discord API.
 
 ### Multi-Account Pipeline
 
